@@ -1,0 +1,162 @@
+ notes on random key Based Second-level Encryption for
+Reversible Data Hiding in Encrypted Images:
+
+
+->rdh is being explored by many 
+->used to send a secret message to someone by hiding it in a image 
+->the message will be invisible for us to see 
+->current schemes have less embedding rate like it cant hide more data in a image by those methods 
+->bit error rate is ntg but it checks the bits the reciever recieved and compares with the bits they got sent
+->no two adjacent pixels are same
+->in this method they classify pixels as b and w 
+->the message we send is in bits this method what it does is it divides these bits into 3 bits like for ex 10101010 to 101 101 etc like 3 bits
+->now it converts each chunk or part to a key or assign key to each ex: 101010 -> 101 010 -> key1 | key2
+->There are 8 possible 3-bit values (000 to 111), so the method uses 8 random keys.
+->The selected key is XORed with the white pixels of an image block to hide the data
+
+
+->RDH:
+Image + Secret Message
+          ↓
+Recover Secret Message
+          +
+Recover Original Image perfectly
+
+->steganography:
+Image + Secret Message
+          ↓
+Recover Secret Message
+
+
+->some of rdh schemes:
+  LSB :least significant bit ,Hides secret data in an image by modifying the last bit of pixels.
+  Lossless Compression:
+A compression technique in which the original data can be recovered exactly without losing any information.
+ex: zip files,it stores like if we have same kind of data like aaaaabbbcc it stores like 5a3b2c like this 
+Other lossless compression methods like ZIP and PNG use more advanced techniques, but the main goal is always:
+
+Original Data = Recovered Data
+
+->DE (Difference Expansion):
+Instead of hiding data directly in pixels, it hides data by modifying the gap (difference) between nearby pixels.
+
+->Histogram Shifting:
+If many pixels have the same value, some nearby pixel values are shifted to create empty space, and that space is used to hide secret data.
+ 
+-> by the end of the intro it says researchers have tried many rdh methods but they had drawbacks in different ways 
+
+
+
+->the proposed work in this paper:
+-Original Image
+      ↓
+Encrypt Image
+      ↓
+Hide Secret Message
+      ↓
+Send
+
+then on reciever side:
+
+Received Image
+      ↓
+Extract Secret Message
+      ↓
+Recover Original Image
+
+-> i represents cover image , sender initially standardises the image beforehand of all the processing 
+-> then i is encrypted using encryption key 
+-> P is a pseudo-random matrix generated using the encryption key K0.
+->p looks random but if we use k0 again we can get the image back by using the same key 
+-> so for ex :
+i=120
+p=50
+ it performs xor for i and p and gives a newe number which becomes encrypted and if we perform xor again wwith p we can get the original back
+
+->Instead of processing the whole image at once, they cut it into smaller pieces called blocks
+->Blocks do not overlap.
+-> A pixel belongs to only one block.
+->Every block has the same size.
+->The algorithm processes one block at a time.
+->as said in checkerboard pattern each block is assigned black and white pixel
+->we just named it black and white ,not coloring band w
+->Sender and receiver both know this pattern.
+->total blocks :
+T=b^2/r^2
+R = block side length.
+b is image side length 
+for ex:
+image is 512x512 then b is 512 
+and block is 12x12 then r is 12
+so  (512 × 512) / (12 × 12) =t
+t is the amount of blocks in this
+
+->1 block → hides 3 bits
+
+So if there are:
+
+1024 blocks
+
+then they can hide:
+
+1024 × 3 = 3072 bits of secret data or msgs
+
+
+-> In each R × R block, pixels are divided into:
+   Black-group pixels (B)
+   White-group pixels (W)
+->Only White-group pixels are XORed with the selected key.
+
+-> Black-group pixels remain unchanged.
+->
+
+
+so basically what sender does is :
+1.generates a pseudo random matrix using key k0 , k0 is a secret key  then pseudo random matrix is XOR ed with the I 
+  then the image gets encrypted .
+2.after encryption coming to secret message the message is divided into 3 bit chunks 
+  each 3bit  is assigned k1 to k8 respectively 
+      000 → K1
+      001 → K2
+      010 → K3
+      011 → K4
+      100 → K5
+      101 → K6
+      110 → K7
+      111 → K8
+3.And the image is divided into blocks right these blocks contain pixel values like 14 x 14 pixels etc
+  these pixels are assigned like a checkerboardpattern black and white and all the white pixels are xored
+  with the secret message key
+  ffor ex:
+  the secret is 101010
+  then dividing it 101 010 3bits each 
+  Block 1 stores 101
+  Take ALL White-group pixels in Block 1
+  then
+  XOR them with K6
+  this is how it is stored in the blocks in image that is also encrypted
+NOTE: in this paper there is no specific about what the k1 to k8 values will be it just says they are random specific 
+integer sequences with values in the range 0–255
+
+looking at reciever side:
+
+1. he gets the image E 
+2. he knows k0 and k12345678 
+3. he has to divide it into r x r blocks 
+4. For each block:
+   - XOR the White-group pixels with K1
+   - XOR the White-group pixels with K2
+   ...
+   - XOR the White-group pixels with K8
+
+   This creates 8 candidate versions.
+5. by generating pseudo random matrix same as sender used with help of k0 
+6. using that decrypt the image by xor ing with e and p
+7.  Calculate smoothness for all 8 versions.
+
+   Smoothness = sum of differences between neighboring pixels.
+8. the one with least smoothness is correct one beacause normally in a image the neighbouring pixels have less difference
+9. so for ex the least smoothness came from using k6 Therefore:
+    K6 → 101
+10.for each block we will get a k value ryt then using that we can get the message
+11.repeating this for all blocks then we get the message

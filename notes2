@@ -1,0 +1,113 @@
+cnn  prediction based rdh 
+cnn is just a ml model made to  learn patterns from images 
+in their method :
+Grayscale Image
+       ↓
+Split into:
+Cross Set (IC)
+Dot Set (ID)
+       ↓
+CNN learns:
+IC → ID
+and
+ID → IC
+id and ac are cross set and dot set 
+
+what are cross set and dot sets?
+->they take a image and convert to cross set and dot set splitting it into two 
+->like a checkerboard pattern :
+C D C D
+D C D C
+C D C D
+D C D C
+
+for ex: image is:
+10  20
+40  70
+
+ic:
+10  0 
+0  70
+
+and dot set same like that
+so cross set only has cross pixels and dot ones dot
+ic predicts id and id predicts ic pixels 
+so using one to predict other we can train the model
+
+
+instead of just simple formulas to train model to predict ic or id they say to few steps
+
+stage1:exttracting features
+IC
+ ↓
+Feature Extraction
+ ↓
+ÎD (intermediate prediction)
+this ÎD is rough prediction of the dot image
+After Stage 1, the CNN already has a prediction:
+
+IC
+ ↓
+3×3, 5×5, 7×7 blocks
+ ↓
+ÎD (rough prediction)
+
+Each kernel sees different information:
+
+3×3 → local details
+5×5 → medium context
+7×7 → larger context
+the around pixels of the required to find pixel one
+
+stage 2:image prediction 
+like stage 2 is required to decide the predictions  from stage 1
+
+
+Instead of using one neighborhood size, the CNN uses multiple neighborhood sizes simultaneously
+Same pixel
+   ↓
+Look with 3×3 window
+Look with 5×5 window
+Look with 7×7 window
+
+there is also a formula in paper which they used too :
+to predict a dot pixel the cnn looks at the neighbouring cross pixels and combines with the weights of them multiplied
+weights tell the cnn which pixels are more importantyt
+
+in this method they used only 3×3, 5×5, 7×7 kernels because if they use more like 9 x9 or more it will take more time 
+they also used 32 different channels these are ntg but feature detectors like 
+channel 1 detects : edges and 2 detectes textures etc
+this cnn is just 0.7 mb while the others take much storage this is less storeage compared to other  ones 
+
+
+there is also a loss function given herer wt it does is :
+it measures how wrong the prediction is for ex:
+actual pixel =90
+predicted pixel=100 
+then error =10
+more the error more the loss
+The CNN tries to make the loss as small as possible.
+
+
+Data Hiding
+The trained CNN first predicts the Dot image from the Cross image.
+Now we have:
+Actual Dot Image (ID)
+Predicted Dot Image (ĨD)
+Prediction Error:
+Prediction Error=Actual Dot Pixel - Predicted Dot Pixel
+
+The first part of the secret data (W1) is hidden in these prediction errors.
+The actual Dot image is modified slightly to embed W1.
+
+part2:
+The modified Dot image (IDW) is fed into the CNN.
+Now we have:
+Actual Cross Image (IC)
+Predicted Cross Image (ĨC)
+Prediction errors are calculated again.
+The second part of the secret data (W2) is hidden in these prediction errors.
+Combine both modified subsets:
+IDW + ICW = IW
+
+us
